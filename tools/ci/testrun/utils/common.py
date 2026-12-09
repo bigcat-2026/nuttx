@@ -76,11 +76,6 @@ class connectNuttx(object):
         ci,
         method,
         target,
-        enable_gdb=False,
-        enable_timestamp=False,
-        device_id=None,
-        toolchain="",
-        code_root_path="",
     ):
         self.board = board
         self.path = vela_path
@@ -93,11 +88,6 @@ class connectNuttx(object):
         self.core = core
         self.method = method
         self.target = target
-        self.enable_gdb = enable_gdb
-        self.enable_timestamp = enable_timestamp
-        self.device_id = device_id
-        self.toolchain = toolchain
-        self.code_root_path = code_root_path
         self.enter = "\r"
         self.debug_flag = 0
         self.format_str_len = 105
