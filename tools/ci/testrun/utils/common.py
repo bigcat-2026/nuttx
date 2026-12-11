@@ -314,12 +314,28 @@ class connectNuttx(object):
             self.sendControlCmd("a", self.PROMPT)
             self.process.sendline("x")
         if self.target in ["target", "module"]:
-            if getattr(self, "method", "") == "minicom":
-                self.sendControlCmd("a")
+            if getattr(self, "method", "") == "minicom" and self.process.isalive():
+                # Leave minicom: Ctrl-A, "x" and confirm with an empty line
+                self.process.sendcontrol("a")
+                time.sleep(0.2)
                 self.process.sendline("x")
+                time.sleep(0.2)
+                self.process.sendline("")
+                try:
+                    self.process.expect(pexpect.EOF, timeout=5)
+                except (pexpect.TIMEOUT, pexpect.EOF):
+                    pass
             elif hasattr(self, "ser"):
-                self.ser.close()
-            if hasattr(self, "process") and self.process.isalive():
+                try:
+                    self.ser.close()
+                finally:
+                    if hasattr(self, "logFile") and not self.logFile.closed:
+                        self.logFile.close()
+            if (
+                getattr(self, "method", "") == "minicom"
+                and hasattr(self, "process")
+                and self.process.isalive()
+            ):
                 self.process.close(force=True)
 
 
@@ -330,7 +346,7 @@ class start:
             r"sudo minicom -D {} -b {} -o -C {}".format(dev, rate, self.log),
             maxread=200000,
         )
-        self.process.expect("minicom")
+        self.process.expect(r"minicom\s+\d")
         self.switch_to_original_core()
 
     def startSerial(self, dev, board, log_path, core, rate):
